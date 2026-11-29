@@ -1,0 +1,261 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isBootstrappedAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email == 'sherazahmed5456@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() ||
+        (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isKarachiLatLng(lat, lng) {
+      return (lat is float || lat is int) &&
+        (lng is float || lng is int) &&
+        lat >= 24.50 && lat <= 25.40 &&
+        lng >= 66.50 && lng <= 67.60;
+    }
+
+    function isValidUser(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 120 &&
+        data.role in ['student', 'driver', 'admin'] &&
+        data.isActive is bool &&
+        data.isAuthorized is bool &&
+        data.alertEnabled is bool &&
+        (!('assignedStopId' in data) || data.assignedStopId == null || (data.assignedStopId is string && data.assignedStopId.size() <= 128)) &&
+        (!('homeStopId' in data) || data.homeStopId == null || (data.homeStopId is string && data.homeStopId.size() <= 128));
+    }
+
+    function isValidBus(data) {
+      return data.busNumber is string && data.busNumber.size() >= 3 && data.busNumber.size() <= 40 &&
+        data.busName is string && data.busName.size() >= 1 && data.busName.size() <= 100 &&
+        data.status in ['active', 'inactive'];
+    }
+
+    function isValidRoute(data) {
+      return data.routeCode is string && data.routeCode.size() <= 20 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        (!('description' in data) || (data.description is string && data.description.size() <= 500)) &&
+        data.serviceType is string && data.serviceType.size() >= 1 && data.serviceType.size() <= 80 &&
+        data.direction in ['to_city', 'from_city'] &&
+        data.busId is string && data.busId.size() <= 128 &&
+        (!('departureTime' in data) || (data.departureTime is string && data.departureTime.size() <= 40)) &&
+        (!('estimatedDurationMinutes' in data) || (data.estimatedDurationMinutes is int && data.estimatedDurationMinutes >= 0 && data.estimatedDurationMinutes <= 600)) &&
+        data.status in ['active', 'inactive'] &&
+        (!('assignedDriverId' in data) || data.assignedDriverId == null || (data.assignedDriverId is string && data.assignedDriverId.size() <= 128)) &&
+        data.startName is string && data.startName.size() <= 100 &&
+        data.endName is string && data.endName.size() <= 100 &&
+        (!('endLat' in data) || data.endLat is float || data.endLat is int) &&
+        (!('endLng' in data) || data.endLng is float || data.endLng is int) &&
+        data.stopsJson is string && data.stopsJson.size() >= 2 && data.stopsJson.size() <= 32768;
+    }
+
+    function isValidConfig(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        isKarachiLatLng(data.latitude, data.longitude);
+    }
+
+    function isValidInvitedDriver(data) {
+      return data.email is string && data.email.size() >= 3 && data.email.size() <= 120 &&
+        data.name is string && data.name.size() <= 80 &&
+        data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128;
+    }
+
+    function isValidLiveLocation(data) {
+      return data.busId is string && data.busId.size() >= 1 && data.busId.size() <= 128 &&
+        isKarachiLatLng(data.latitude, data.longitude) &&
+        (data.speed is float || data.speed is int) && data.speed >= 0 && data.speed <= 200 &&
+        (data.bearing is float || data.bearing is int) && data.bearing >= 0 && data.bearing <= 360 &&
+        data.timestamp is int && data.timestamp > 0 &&
+        data.active is bool &&
+        data.direction is string && data.direction.size() <= 20 &&
+        data.routeId is string && data.routeId.size() <= 128 &&
+        data.driverId is string && data.driverId.size() <= 128;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn() &&
+        isValidId(userId) &&
+        isValidUser(incoming()) &&
+        incoming().keys().hasAll(['userId', 'name', 'email', 'role', 'isActive', 'isAuthorized', 'alertEnabled', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'name', 'email', 'role', 'isActive', 'isAuthorized', 'assignedStopId', 'homeStopId', 'alertEnabled', 'createdAt', 'updatedAt']) &&
+        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        (
+          isAdmin() ||
+          (
+            isOwner(userId) &&
+            incoming().userId == request.auth.uid &&
+            incoming().isActive == true &&
+            incoming().isAuthorized == true &&
+            incoming().role in ['student', 'driver']
+          )
+        );
+
+      allow update: if isSignedIn() &&
+        isValidId(userId) &&
+        isValidUser(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        (
+          isAdmin() ||
+          (
+            isOwner(userId) &&
+            incoming().isActive == existing().isActive &&
+            incoming().isAuthorized == existing().isAuthorized &&
+            incoming().email == existing().email &&
+            (
+              (
+                incoming().role == existing().role &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['name', 'assignedStopId', 'homeStopId', 'alertEnabled', 'updatedAt'])
+              ) ||
+              (
+                existing().role in ['student', 'driver'] &&
+                incoming().role in ['student', 'driver'] &&
+                incoming().diff(existing()).affectedKeys().hasOnly(['role', 'name', 'homeStopId', 'updatedAt'])
+              )
+            )
+          )
+        );
+
+      allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
+    }
+
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isBootstrappedAdmin();
+      allow create, update: if isAdmin() &&
+        isValidId(userId) &&
+        incoming().keys().hasAll(['userId', 'email', 'createdAt']) &&
+        incoming().keys().hasOnly(['userId', 'email', 'createdAt']) &&
+        incoming().userId == userId &&
+        incoming().email is string && incoming().email.size() <= 120 &&
+        incoming().createdAt is timestamp && incoming().createdAt <= request.time;
+      allow delete: if isAdmin() && isValidId(userId);
+    }
+
+    match /invited_drivers/{inviteId} {
+      allow get: if isValidId(inviteId) &&
+        (isAdmin() || (isSignedIn() && request.auth.token.email_verified == true && resource != null && existing().email == request.auth.token.email));
+      allow list: if isSignedIn() &&
+        (isAdmin() || (request.auth.token.email_verified == true && existing().email == request.auth.token.email));
+      allow create: if isAdmin() &&
+        isValidId(inviteId) &&
+        isValidInvitedDriver(incoming()) &&
+        incoming().keys().hasAll(['email', 'name', 'createdBy', 'createdAt']) &&
+        incoming().keys().hasOnly(['email', 'name', 'createdBy', 'createdAt']) &&
+        incoming().createdAt is timestamp && incoming().createdAt <= request.time;
+      allow update: if isAdmin() &&
+        isValidId(inviteId) &&
+        isValidInvitedDriver(incoming()) &&
+        incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(inviteId) &&
+        (isAdmin() || (isSignedIn() && request.auth.token.email_verified == true && resource != null && existing().email == request.auth.token.email));
+    }
+
+    match /buses/{busId} {
+      allow get: if isSignedIn() && isValidId(busId);
+      allow list: if isSignedIn();
+      allow create: if isAdmin() &&
+        isValidId(busId) &&
+        isValidBus(incoming()) &&
+        incoming().keys().hasAll(['busNumber', 'busName', 'status', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['busNumber', 'busName', 'status', 'createdAt', 'updatedAt']) &&
+        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+      allow update: if isAdmin() &&
+        isValidId(busId) &&
+        isValidBus(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['busNumber', 'busName', 'status', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(busId);
+    }
+
+    match /routes/{routeId} {
+      allow get: if isSignedIn() && isValidId(routeId);
+      allow list: if isSignedIn();
+      allow create: if isAdmin() &&
+        isValidId(routeId) &&
+        isValidRoute(incoming()) &&
+        incoming().keys().hasAll(['routeCode', 'name', 'serviceType', 'direction', 'busId', 'status', 'startName', 'endName', 'stopsJson', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['routeCode', 'name', 'description', 'serviceType', 'direction', 'busId', 'departureTime', 'estimatedDurationMinutes', 'status', 'assignedDriverId', 'startName', 'endName', 'endLat', 'endLng', 'stopsJson', 'createdAt', 'updatedAt']) &&
+        incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+      allow update: if isAdmin() &&
+        isValidId(routeId) &&
+        isValidRoute(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['routeCode', 'name', 'description', 'serviceType', 'direction', 'busId', 'departureTime', 'estimatedDurationMinutes', 'status', 'assignedDriverId', 'startName', 'endName', 'endLat', 'endLng', 'stopsJson', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(routeId);
+    }
+
+    match /config/{configId} {
+      allow get: if isSignedIn() && isValidId(configId);
+      allow list: if isSignedIn();
+      allow create, update: if isAdmin() &&
+        isValidId(configId) &&
+        isValidConfig(incoming()) &&
+        incoming().keys().hasAll(['name', 'latitude', 'longitude', 'updatedAt']) &&
+        incoming().keys().hasOnly(['name', 'latitude', 'longitude', 'updatedAt']) &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+      allow delete: if isAdmin() && isValidId(configId);
+    }
+
+    match /live_locations/{busId} {
+      allow get: if isSignedIn() && isValidId(busId);
+      allow list: if isSignedIn();
+      allow create: if isSignedIn() &&
+        isValidId(busId) &&
+        isValidLiveLocation(incoming()) &&
+        incoming().keys().hasAll(['busId', 'latitude', 'longitude', 'speed', 'bearing', 'timestamp', 'active', 'direction', 'routeId', 'driverId', 'updatedAt']) &&
+        incoming().keys().hasOnly(['busId', 'latitude', 'longitude', 'speed', 'bearing', 'timestamp', 'active', 'direction', 'routeId', 'driverId', 'updatedAt']) &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        (isAdmin() || incoming().driverId == request.auth.uid);
+      allow update: if isSignedIn() &&
+        isValidId(busId) &&
+        isValidLiveLocation(incoming()) &&
+        incoming().busId == existing().busId &&
+        incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+        (isAdmin() || (incoming().driverId == request.auth.uid && (existing().driverId == request.auth.uid || existing().active == false))) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['latitude', 'longitude', 'speed', 'bearing', 'timestamp', 'active', 'direction', 'routeId', 'driverId', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(busId);
+    }
+  }
+}

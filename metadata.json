@@ -1,6 +1,6 @@
 {
   "name": "NextStop",
-  "description": "Real-time campus bus tracking and fleet management app for students, drivers, and administrators.",
+  "description": "Karachi public transit live bus tracking and fleet management app for passengers, drivers, and administrators.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

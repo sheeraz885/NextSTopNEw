@@ -1,0 +1,168 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "routeId": "route_r9_to_tower",
+        "routeCode": "R9",
+        "name": "Route R9: Gulshan-e-Hadeed -> Tower",
+        "serviceType": "Sindh Peoples Bus Service",
+        "direction": "to_city",
+        "primary": true
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [67.3580, 24.8709],
+          [67.3371, 24.8707],
+          [67.3055, 24.8620],
+          [67.2785, 24.8578],
+          [67.2650, 24.8555],
+          [67.2530, 24.8535],
+          [67.2340, 24.8520],
+          [67.1965, 24.8675],
+          [67.1733, 24.8828],
+          [67.1520, 24.8860],
+          [67.1390, 24.8865],
+          [67.1262, 24.8863],
+          [67.1160, 24.8775],
+          [67.0920, 24.8712],
+          [67.0618, 24.8609],
+          [67.0475, 24.8530],
+          [67.0307, 24.8504],
+          [67.0222, 24.8525],
+          [67.0140, 24.8508],
+          [67.0085, 24.8486]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "routeId": "route_r9_to_hadeed",
+        "routeCode": "R9",
+        "name": "Route R9: Tower -> Gulshan-e-Hadeed",
+        "serviceType": "Sindh Peoples Bus Service",
+        "direction": "from_city",
+        "primary": true
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [67.0085, 24.8486],
+          [67.0140, 24.8508],
+          [67.0222, 24.8525],
+          [67.0307, 24.8504],
+          [67.0475, 24.8530],
+          [67.0618, 24.8609],
+          [67.0920, 24.8712],
+          [67.1160, 24.8775],
+          [67.1262, 24.8863],
+          [67.1390, 24.8865],
+          [67.1520, 24.8860],
+          [67.1733, 24.8828],
+          [67.1965, 24.8675],
+          [67.2340, 24.8520],
+          [67.2530, 24.8535],
+          [67.2650, 24.8555],
+          [67.2785, 24.8578],
+          [67.3055, 24.8620],
+          [67.3371, 24.8707],
+          [67.3580, 24.8709]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "routeId": "route_r1_to_dockyard",
+        "routeCode": "R1",
+        "name": "Route R1: Khokhrapar -> Keamari",
+        "serviceType": "Sindh Peoples Bus Service",
+        "direction": "to_city"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [67.2060, 24.8975],
+          [67.1733, 24.8828],
+          [67.1390, 24.8865],
+          [67.1262, 24.8863],
+          [67.0920, 24.8712],
+          [67.0618, 24.8609],
+          [67.0475, 24.8530],
+          [67.0307, 24.8504],
+          [67.0085, 24.8486],
+          [66.9825, 24.8195]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "routeId": "route_r2_korangi",
+        "routeCode": "R2",
+        "name": "Route R2: Power House -> Korangi",
+        "serviceType": "Sindh Peoples Bus Service",
+        "direction": "to_city"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [67.0661, 24.9840],
+          [67.0987, 24.9179],
+          [67.1180, 24.9060],
+          [67.1262, 24.8863],
+          [67.1080, 24.8170]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "routeId": "route_r3_ftc",
+        "routeCode": "R3",
+        "name": "Route R3: Power House -> FTC",
+        "serviceType": "Sindh Peoples Bus Service",
+        "direction": "to_city"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [67.0661, 24.9840],
+          [67.0435, 24.9430],
+          [67.0315, 24.9130],
+          [67.0460, 24.9040],
+          [67.0920, 24.8712],
+          [67.0618, 24.8609],
+          [67.0475, 24.8530]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "routeId": "route_ev1_clifton",
+        "routeCode": "EV-1",
+        "name": "Route EV-1: CMH Malir Cantt -> Clifton",
+        "serviceType": "Sindh EV Bus Service",
+        "direction": "to_city"
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [67.2045, 24.9225],
+          [67.1765, 24.8960],
+          [67.1608, 24.9065],
+          [67.1262, 24.8863],
+          [67.0920, 24.8712],
+          [67.0618, 24.8609],
+          [67.0475, 24.8530],
+          [67.0510, 24.7985],
+          [67.0299, 24.8022]
+        ]
+      }
+    }
+  ]
+}

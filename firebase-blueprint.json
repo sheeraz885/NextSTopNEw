@@ -1,0 +1,145 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated passenger, driver, or administrator profile.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID matching document ID." },
+        "name": { "type": "string", "description": "Display name (1-80 chars)." },
+        "email": { "type": "string", "description": "Google account email." },
+        "role": { "type": "string", "enum": ["student", "driver", "admin"], "description": "User role." },
+        "isActive": { "type": "boolean", "description": "Whether account is active." },
+        "isAuthorized": { "type": "boolean", "description": "Whether driver is authorized." },
+        "assignedStopId": { "type": "string", "description": "Selected boarding stop ID on active route." },
+        "homeStopId": { "type": "string", "description": "Preferred Karachi boarding stop name." },
+        "alertEnabled": { "type": "boolean", "description": "Proximity alert toggle." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": ["userId", "name", "email", "role", "isActive", "isAuthorized", "alertEnabled", "createdAt", "updatedAt"]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Trusted administrator UID allowlist entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "email", "createdAt"]
+    },
+    "InvitedDriver": {
+      "title": "InvitedDriver",
+      "description": "Driver email pre-authorized by an administrator.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "name": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "name", "createdBy", "createdAt"]
+    },
+    "Bus": {
+      "title": "Bus",
+      "description": "Karachi fleet bus vehicle.",
+      "type": "object",
+      "properties": {
+        "busNumber": { "type": "string" },
+        "busName": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["busNumber", "busName", "status", "createdAt", "updatedAt"]
+    },
+    "KarachiRoute": {
+      "title": "KarachiRoute",
+      "description": "Karachi public transport route with GeoJSON stops.",
+      "type": "object",
+      "properties": {
+        "routeCode": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "serviceType": { "type": "string" },
+        "direction": { "type": "string", "enum": ["to_city", "from_city"] },
+        "busId": { "type": "string" },
+        "departureTime": { "type": "string" },
+        "estimatedDurationMinutes": { "type": "integer" },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "assignedDriverId": { "type": "string" },
+        "startName": { "type": "string" },
+        "endName": { "type": "string" },
+        "endLat": { "type": "number" },
+        "endLng": { "type": "number" },
+        "stopsJson": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["routeCode", "name", "serviceType", "direction", "busId", "status", "startName", "endName", "stopsJson", "createdAt", "updatedAt"]
+    },
+    "HubConfig": {
+      "title": "HubConfig",
+      "description": "Karachi central hub location configuration.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "latitude", "longitude", "updatedAt"]
+    },
+    "LiveBusLocation": {
+      "title": "LiveBusLocation",
+      "description": "Real-time GPS coordinate snapshot emitted by driver FusedLocationProvider.",
+      "type": "object",
+      "properties": {
+        "busId": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "speed": { "type": "number" },
+        "bearing": { "type": "number" },
+        "timestamp": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "direction": { "type": "string" },
+        "routeId": { "type": "string" },
+        "driverId": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["busId", "latitude", "longitude", "speed", "bearing", "timestamp", "active", "direction", "routeId", "driverId", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user profiles with strict PII isolation and role protection."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Trusted administrator markers."
+    },
+    "/invited_drivers/{inviteId}": {
+      "schema": { "$ref": "#/entities/InvitedDriver" },
+      "description": "Pre-authorized driver emails created by admins."
+    },
+    "/buses/{busId}": {
+      "schema": { "$ref": "#/entities/Bus" },
+      "description": "Karachi transit fleet vehicles."
+    },
+    "/routes/{routeId}": {
+      "schema": { "$ref": "#/entities/KarachiRoute" },
+      "description": "Karachi transit routes (R9, R1, R2, R3, EV-1, and admin-managed routes)."
+    },
+    "/config/{configId}": {
+      "schema": { "$ref": "#/entities/HubConfig" },
+      "description": "Karachi hub configuration."
+    },
+    "/live_locations/{busId}": {
+      "schema": { "$ref": "#/entities/LiveBusLocation" },
+      "description": "Real-time GPS tracking state mirrored alongside Realtime Database."
+    }
+  }
+}

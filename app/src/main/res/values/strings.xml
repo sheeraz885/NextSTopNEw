@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">NextStop</string>
+    <string name="tagline">Karachi Public Transit &amp; Live Bus Tracking</string>
+    <string name="get_started">Get Started</string>
+    <string name="join_fleet">Track Sindh Peoples, EV &amp; Pink Bus routes in Karachi</string>
+    <string name="admin_panel_title">Karachi Fleet Admin</string>
+    <string name="driver_panel_title">Driver Console</string>
+    <string name="student_panel_title">Karachi Bus Tracker</string>
+    <string name="live_tracking_title">Live Route Map</string>
 </resources>
+
